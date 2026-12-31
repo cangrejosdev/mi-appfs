@@ -1,1 +1,38 @@
-<router-outlet />
+<div class="min-h-screen bg-slate-50">
+  <nav class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+      <a routerLink="/tasks" class="flex items-center gap-2 font-semibold text-slate-900">
+        <i class="pi pi-check-square text-emerald-600"></i>
+        <span>Mi App FS</span>
+      </a>
+
+      <div class="flex items-center gap-1 text-sm">
+        <a
+          routerLink="/tasks"
+          routerLinkActive="bg-slate-100 text-slate-900"
+          class="rounded-lg px-3 py-1.5 font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+        >
+          Tareas
+        </a>
+        <a
+          routerLink="/items"
+          routerLinkActive="bg-slate-100 text-slate-900"
+          class="rounded-lg px-3 py-1.5 font-medium text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+        >
+          Items
+        </a>
+        <a
+          href="/api/docs"
+          target="_blank"
+          rel="noopener"
+          class="ml-2 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+        >
+          <i class="pi pi-book text-xs"></i>
+          API Docs
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <router-outlet />
+</div>

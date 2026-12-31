@@ -4,10 +4,10 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
   return {
     openapi: '3.0.3',
     info: {
-      title: 'Software Factory API',
+      title: 'Mi App FS API',
       version: '1.0.0',
       description:
-        'API de referencia (Node.js + TypeScript + SQL Server) con respuesta JSON estandarizada.'
+        'API de gestión de Tareas (Tasks) e Items construida con Software Factory Golden Path.'
     },
     servers: [
       {
@@ -17,6 +17,7 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
     ],
     tags: [
       { name: 'Health', description: 'Estado de la API y conectividad a SQL Server' },
+      { name: 'Tasks', description: 'Gestión de tareas con prioridad, estado, fecha límite y filtros' },
       { name: 'Items', description: 'CRUD de referencia para la entidad Items' }
     ],
     paths: {
@@ -38,6 +39,175 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
               content: {
                 'application/json': {
                   schema: { $ref: '#/components/schemas/ApiResponseHealth' }
+                }
+              }
+            }
+          }
+        }
+      },
+      '/tasks': {
+        get: {
+          tags: ['Tasks'],
+          summary: 'Lista tareas con filtros opcionales',
+          parameters: [
+            {
+              name: 'status',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', enum: ['todo', 'in_progress', 'done'] }
+            },
+            {
+              name: 'priority',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', enum: ['low', 'medium', 'high'] }
+            },
+            {
+              name: 'search',
+              in: 'query',
+              required: false,
+              schema: { type: 'string', maxLength: 150 }
+            }
+          ],
+          responses: {
+            '200': {
+              description: 'Listado de tareas',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ApiResponseTaskList' }
+                }
+              }
+            }
+          }
+        },
+        post: {
+          tags: ['Tasks'],
+          summary: 'Crea una nueva tarea',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/CreateTaskDto' }
+              }
+            }
+          },
+          responses: {
+            '201': {
+              description: 'Tarea creada',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ApiResponseTask' }
+                }
+              }
+            },
+            '400': {
+              description: 'Payload inválido',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' }
+                }
+              }
+            }
+          }
+        }
+      },
+      '/tasks/{id}': {
+        get: {
+          tags: ['Tasks'],
+          summary: 'Obtiene una tarea por ID',
+          parameters: [{ $ref: '#/components/parameters/ResourceId' }],
+          responses: {
+            '200': {
+              description: 'Tarea encontrada',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ApiResponseTask' }
+                }
+              }
+            },
+            '400': {
+              description: 'ID inválido',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' }
+                }
+              }
+            },
+            '404': {
+              description: 'Tarea no encontrada',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' }
+                }
+              }
+            }
+          }
+        },
+        put: {
+          tags: ['Tasks'],
+          summary: 'Actualiza una tarea existente',
+          parameters: [{ $ref: '#/components/parameters/ResourceId' }],
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/UpdateTaskDto' }
+              }
+            }
+          },
+          responses: {
+            '200': {
+              description: 'Tarea actualizada',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ApiResponseTask' }
+                }
+              }
+            },
+            '400': {
+              description: 'ID o payload inválido',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' }
+                }
+              }
+            },
+            '404': {
+              description: 'Tarea no encontrada',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' }
+                }
+              }
+            }
+          }
+        },
+        delete: {
+          tags: ['Tasks'],
+          summary: 'Elimina una tarea por ID',
+          parameters: [{ $ref: '#/components/parameters/ResourceId' }],
+          responses: {
+            '200': {
+              description: 'Tarea eliminada',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ApiResponseDeleted' }
+                }
+              }
+            },
+            '400': {
+              description: 'ID inválido',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' }
+                }
+              }
+            },
+            '404': {
+              description: 'Tarea no encontrada',
+              content: {
+                'application/json': {
+                  schema: { $ref: '#/components/schemas/ErrorResponse' }
                 }
               }
             }
@@ -94,7 +264,7 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
         get: {
           tags: ['Items'],
           summary: 'Obtiene un item por ID',
-          parameters: [{ $ref: '#/components/parameters/ItemId' }],
+          parameters: [{ $ref: '#/components/parameters/ResourceId' }],
           responses: {
             '200': {
               description: 'Item encontrado',
@@ -125,7 +295,7 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
         put: {
           tags: ['Items'],
           summary: 'Actualiza un item existente',
-          parameters: [{ $ref: '#/components/parameters/ItemId' }],
+          parameters: [{ $ref: '#/components/parameters/ResourceId' }],
           requestBody: {
             required: true,
             content: {
@@ -164,7 +334,7 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
         delete: {
           tags: ['Items'],
           summary: 'Elimina un item por ID',
-          parameters: [{ $ref: '#/components/parameters/ItemId' }],
+          parameters: [{ $ref: '#/components/parameters/ResourceId' }],
           responses: {
             '200': {
               description: 'Item eliminado',
@@ -196,12 +366,12 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
     },
     components: {
       parameters: {
-        ItemId: {
+        ResourceId: {
           name: 'id',
           in: 'path',
           required: true,
           schema: { type: 'integer', minimum: 1 },
-          description: 'Identificador numérico positivo del item'
+          description: 'Identificador numérico positivo del recurso'
         }
       },
       schemas: {
@@ -214,6 +384,41 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
             timestamp: { type: 'string', format: 'date-time' }
           },
           required: ['status', 'service', 'database', 'timestamp']
+        },
+        Task: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 1 },
+            title: { type: 'string', maxLength: 150, example: 'Preparar despliegue a staging' },
+            description: { type: 'string', maxLength: 1000, nullable: true },
+            priority: { type: 'string', enum: ['low', 'medium', 'high'] },
+            status: { type: 'string', enum: ['todo', 'in_progress', 'done'] },
+            dueDate: { type: 'string', format: 'date', nullable: true, example: '2027-01-15' },
+            createdAt: { type: 'string', format: 'date-time' },
+            updatedAt: { type: 'string', format: 'date-time' }
+          },
+          required: ['id', 'title', 'description', 'priority', 'status', 'dueDate', 'createdAt', 'updatedAt']
+        },
+        CreateTaskDto: {
+          type: 'object',
+          properties: {
+            title: { type: 'string', minLength: 1, maxLength: 150 },
+            description: { type: 'string', maxLength: 1000, nullable: true },
+            priority: { type: 'string', enum: ['low', 'medium', 'high'], default: 'medium' },
+            status: { type: 'string', enum: ['todo', 'in_progress', 'done'], default: 'todo' },
+            dueDate: { type: 'string', format: 'date', nullable: true }
+          },
+          required: ['title']
+        },
+        UpdateTaskDto: {
+          type: 'object',
+          properties: {
+            title: { type: 'string', minLength: 1, maxLength: 150 },
+            description: { type: 'string', maxLength: 1000, nullable: true },
+            priority: { type: 'string', enum: ['low', 'medium', 'high'] },
+            status: { type: 'string', enum: ['todo', 'in_progress', 'done'] },
+            dueDate: { type: 'string', format: 'date', nullable: true }
+          }
         },
         Item: {
           type: 'object',
@@ -250,6 +455,24 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
             success: { type: 'boolean' },
             data: { $ref: '#/components/schemas/HealthStatus' },
             error: { type: 'string', nullable: true }
+          },
+          required: ['success', 'data', 'error']
+        },
+        ApiResponseTask: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean', example: true },
+            data: { $ref: '#/components/schemas/Task' },
+            error: { type: 'string', nullable: true, example: null }
+          },
+          required: ['success', 'data', 'error']
+        },
+        ApiResponseTaskList: {
+          type: 'object',
+          properties: {
+            success: { type: 'boolean', example: true },
+            data: { type: 'array', items: { $ref: '#/components/schemas/Task' } },
+            error: { type: 'string', nullable: true, example: null }
           },
           required: ['success', 'data', 'error']
         },
@@ -292,7 +515,7 @@ export function buildOpenApiSpec(apiPrefix: string): Record<string, unknown> {
           properties: {
             success: { type: 'boolean', example: false },
             data: { nullable: true, example: null },
-            error: { type: 'string', example: 'Item with id 99 not found' }
+            error: { type: 'string', example: 'Task with id 99 not found' }
           },
           required: ['success', 'data', 'error']
         }
