@@ -9,19 +9,24 @@ import { logger } from './config/logger';
 import { buildOpenApiSpec } from './config/openapi';
 import { createHealthRouter } from './controllers/health.controller';
 import { createItemRouter } from './controllers/item.controller';
+import { createTaskRouter } from './controllers/task.controller';
 import { globalErrorMiddleware, notFoundMiddleware } from './middlewares/error.middleware';
 import { SqlServerItemRepository } from './repositories/item.repository';
+import { SqlServerTaskRepository } from './repositories/task.repository';
 import { ItemService } from './services/item.service';
+import { TaskService } from './services/task.service';
 
 export interface AppDependencies {
   dbHealthCheck?: () => Promise<boolean>;
   itemService?: ItemService;
+  taskService?: TaskService;
 }
 
 export function createApp(deps: AppDependencies = {}): Express {
   const app = express();
 
   const itemService = deps.itemService ?? new ItemService(new SqlServerItemRepository());
+  const taskService = deps.taskService ?? new TaskService(new SqlServerTaskRepository());
   const dbHealthCheck = deps.dbHealthCheck ?? checkDatabaseHealth;
   const apiPrefix = env.apiPrefix.replace(/\/+$/, '');
   const openApiSpec = buildOpenApiSpec(apiPrefix);
@@ -52,6 +57,7 @@ export function createApp(deps: AppDependencies = {}): Express {
 
   app.use(`${apiPrefix}/health`, createHealthRouter(dbHealthCheck));
   app.use(`${apiPrefix}/items`, createItemRouter(itemService));
+  app.use(`${apiPrefix}/tasks`, createTaskRouter(taskService));
 
   app.use(notFoundMiddleware);
   app.use(globalErrorMiddleware);
