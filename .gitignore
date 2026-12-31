@@ -1,0 +1,19 @@
+# Variables de entorno locales (NO subir al repositorio)
+.env
+.env.local
+.env.*.local
+
+# Node / TypeScript / Angular
+node_modules/
+dist/
+.angular/
+coverage/
+*.log
+npm-debug.log*
+
+# IDE / Sistema operativo
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

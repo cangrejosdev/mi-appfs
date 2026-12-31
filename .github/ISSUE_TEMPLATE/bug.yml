@@ -1,0 +1,54 @@
+name: Reporte de error (Bug)
+description: Reportar un fallo en backend, frontend o infraestructura
+title: "fix: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Descripción
+      description: Resumen claro y conciso del problema.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos para reproducir
+      placeholder: |
+        1. Ir a...
+        2. Ejecutar...
+        3. Observar el error...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected-actual
+    attributes:
+      label: Comportamiento esperado vs actual
+      placeholder: |
+        Esperado: ...
+        Actual: ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Entorno
+      options:
+        - Docker Compose local
+        - Desarrollo local (npm run dev / npm start)
+        - CI (GitHub Actions)
+        - Otro
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / Respuesta JSON / Capturas
+      description: Pega los logs relevantes (sin incluir credenciales ni tokens).
+      render: shell
+    validations:
+      required: false

@@ -1,0 +1,66 @@
+name: Nueva funcionalidad (Feature)
+description: Propuesta de historia de usuario o tarea técnica con checklist Definition of Ready (DoR)
+title: "feat: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: objective
+    attributes:
+      label: Objetivo
+      description: ¿Qué se necesita, para quién y qué valor aporta?
+    validations:
+      required: true
+
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Criterios de aceptación
+      description: Lista verificable y sin ambigüedades.
+      placeholder: |
+        - [ ] Criterio 1
+        - [ ] Criterio 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: api-contract
+    attributes:
+      label: Contrato API (si aplica)
+      description: 'Ruta, método, payload y respuesta estándar { "success": boolean, "data": any, "error": string | null }.'
+      placeholder: |
+        POST /api/recurso
+        Request: { ... }
+        Response 201: { "success": true, "data": { ... }, "error": null }
+    validations:
+      required: false
+
+  - type: textarea
+    id: db-impact
+    attributes:
+      label: Impacto en Base de Datos / Migraciones (si aplica)
+      description: Tablas, índices, relaciones y archivo sugerido en `/infra/db/migrations/`.
+    validations:
+      required: false
+
+  - type: textarea
+    id: ui-ux
+    attributes:
+      label: Requisitos UI/UX (si aplica)
+      description: Componentes Angular/PrimeNG/Tailwind y estados (carga, vacío, error).
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: dor
+    attributes:
+      label: Definition of Ready (DoR)
+      description: Verifica estos puntos antes de iniciar el desarrollo.
+      options:
+        - label: Objetivo claro y acotado para un solo Pull Request
+          required: true
+        - label: Criterios de aceptación verificables definidos
+          required: true
+        - label: Contrato API definido (o marcado como N/A)
+        - label: Impacto en BD y migraciones SQL identificado (o N/A)
+        - label: Requisitos UI/UX claros (o N/A)
+        - label: Dependencias y nuevas variables de entorno identificadas
